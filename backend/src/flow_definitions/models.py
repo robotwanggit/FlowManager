@@ -6,6 +6,7 @@ from typing import Any
 from uuid import uuid4
 
 from flow_definitions.enums import (
+    CompletionSignalKind,
     DependencyCondition,
     DisplayMode,
     LifecycleAction,
@@ -19,6 +20,13 @@ from persistence.models import utcnow
 
 def new_id(prefix: str) -> str:
     return f"{prefix}-{uuid4().hex[:12]}"
+
+
+@dataclass(slots=True)
+class CompletionSignalRule:
+    kind: CompletionSignalKind
+    required: bool = True
+    config: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -42,6 +50,7 @@ class NodeDefinition:
     parameters: dict[str, Any] = field(default_factory=dict)
     input_bindings: dict[str, str] = field(default_factory=dict)
     output_declarations: dict[str, Any] = field(default_factory=dict)
+    completion_signals: list[CompletionSignalRule] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
 

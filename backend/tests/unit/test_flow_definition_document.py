@@ -1,3 +1,5 @@
+import pytest
+
 from flow_definitions.schemas import flow_from_document, flow_to_document
 
 
@@ -91,3 +93,88 @@ def test_document_roundtrip_preserves_node_adapter_bindings() -> None:
     assert document["nodes"][0]["outputDeclarations"] == {
         "summary": {"type": "string"}
     }
+
+
+def test_document_roundtrip_preserves_configured_completion_signals() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Completion signals",
+            "nodes": [
+                {
+                    "id": "signoff",
+                    "name": "Signoff",
+                    "completionSignals": [
+                        {
+                            "kind": "RUNNER_STATUS",
+                            "required": True,
+                            "config": {"status": "success"},
+                        },
+                        {
+                            "kind": "FINISH_MARKER",
+                            "required": False,
+                            "config": {"path": "done.marker"},
+                        },
+                    ],
+                }
+            ],
+        }
+    )
+
+    document = flow_to_document(flow)
+
+    assert document["nodes"][0]["completionSignals"] == [
+        {
+            "kind": "RUNNER_STATUS",
+            "required": True,
+            "config": {"status": "success"},
+        },
+        {
+            "kind": "FINISH_MARKER",
+            "required": False,
+            "config": {"path": "done.marker"},
+        },
+    ]
+
+
+def test_completion_signal_required_false_is_preserved() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Completion signals",
+            "nodes": [
+                {
+                    "id": "signoff",
+                    "name": "Signoff",
+                    "completionSignals": [
+                        {
+                            "kind": "FINISH_MARKER",
+                            "required": False,
+                        },
+                    ],
+                }
+            ],
+        }
+    )
+
+    assert flow.nodes[0].completion_signals[0].required is False
+
+
+@pytest.mark.parametrize("required", ["false", None])
+def test_completion_signal_required_rejects_non_bool(required: object) -> None:
+    with pytest.raises(ValueError, match="completionSignals.required"):
+        flow_from_document(
+            {
+                "name": "Completion signals",
+                "nodes": [
+                    {
+                        "id": "signoff",
+                        "name": "Signoff",
+                        "completionSignals": [
+                            {
+                                "kind": "FINISH_MARKER",
+                                "required": required,
+                            },
+                        ],
+                    }
+                ],
+            }
+        )

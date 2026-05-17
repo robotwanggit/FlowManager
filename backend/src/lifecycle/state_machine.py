@@ -57,5 +57,6 @@ def restart_node(node_run: NodeRun) -> NodeRun:
     node_run.status = NodeRunStatus.READY
     node_run.current_action = None
     node_run.ended_at = None
+    node_run.completion_signal_results.clear()
     node_run.updated_at = utcnow()
     return node_run

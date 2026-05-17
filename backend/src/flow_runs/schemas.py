@@ -13,6 +13,15 @@ def node_run_to_document(node_run: NodeRun) -> dict[str, Any]:
         "currentAction": node_run.current_action.value if node_run.current_action else None,
         "iteration": node_run.iteration,
         "diagnostics": node_run.diagnostics,
+        "completionSignalResults": [
+            {
+                "kind": result.kind.value,
+                "passed": result.passed,
+                "message": result.message,
+                "details": result.details,
+            }
+            for result in node_run.completion_signal_results
+        ],
         "startedAt": node_run.started_at.isoformat() if node_run.started_at else None,
         "endedAt": node_run.ended_at.isoformat() if node_run.ended_at else None,
         "updatedAt": node_run.updated_at.isoformat(),

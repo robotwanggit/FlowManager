@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from flow_definitions.enums import (
+    CompletionSignalKind,
     DependencyCondition,
     DisplayMode,
     LifecycleAction,
@@ -12,6 +13,7 @@ from flow_definitions.enums import (
     ValidationStatus,
 )
 from flow_definitions.models import (
+    CompletionSignalRule,
     DependencyRule,
     FlowDefinition,
     LoopRule,
@@ -41,7 +43,22 @@ def node_from_document(data: dict[str, Any]) -> NodeDefinition:
         parameters=dict(data.get("parameters", {})),
         input_bindings=dict(data.get("inputBindings", {})),
         output_declarations=dict(data.get("outputDeclarations", {})),
+        completion_signals=[
+            completion_signal_from_document(item)
+            for item in data.get("completionSignals", [])
+        ],
         metadata=dict(data.get("metadata", {})),
+    )
+
+
+def completion_signal_from_document(data: dict[str, Any]) -> CompletionSignalRule:
+    required = data.get("required", True)
+    if not isinstance(required, bool):
+        raise ValueError("completionSignals.required must be a boolean")
+    return CompletionSignalRule(
+        kind=_enum(CompletionSignalKind, data["kind"]),
+        required=required,
+        config=dict(data.get("config", {})),
     )
 
 
@@ -123,6 +140,14 @@ def flow_to_document(flow: FlowDefinition) -> dict[str, Any]:
                 "parameters": node.parameters,
                 "inputBindings": node.input_bindings,
                 "outputDeclarations": node.output_declarations,
+                "completionSignals": [
+                    {
+                        "kind": signal.kind.value,
+                        "required": signal.required,
+                        "config": signal.config,
+                    }
+                    for signal in node.completion_signals
+                ],
                 "metadata": node.metadata,
             }
             for node in flow.nodes

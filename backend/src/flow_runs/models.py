@@ -5,12 +5,26 @@ from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
-from flow_definitions.enums import EventType, FlowRunStatus, LifecycleAction, NodeRunStatus
+from flow_definitions.enums import (
+    CompletionSignalKind,
+    EventType,
+    FlowRunStatus,
+    LifecycleAction,
+    NodeRunStatus,
+)
 from persistence.models import utcnow
 
 
 def new_run_id(prefix: str) -> str:
     return f"{prefix}-{uuid4().hex[:12]}"
+
+
+@dataclass(slots=True)
+class CompletionSignalResult:
+    kind: CompletionSignalKind
+    passed: bool
+    message: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -21,6 +35,7 @@ class NodeRun:
     current_action: LifecycleAction | None = None
     iteration: int = 0
     diagnostics: str | None = None
+    completion_signal_results: list[CompletionSignalResult] = field(default_factory=list)
     started_at: datetime | None = None
     ended_at: datetime | None = None
     updated_at: datetime = field(default_factory=utcnow)

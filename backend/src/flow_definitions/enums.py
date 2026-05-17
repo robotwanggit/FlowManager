@@ -57,6 +57,14 @@ class NodeRunStatus(StrEnum):
     SUSPENDED = "SUSPENDED"
 
 
+class CompletionSignalKind(StrEnum):
+    RUNNER_STATUS = "RUNNER_STATUS"
+    EXIT_CODE = "EXIT_CODE"
+    FINISH_MARKER = "FINISH_MARKER"
+    OUTPUT_EXISTS = "OUTPUT_EXISTS"
+    REPORT_CHECK = "REPORT_CHECK"
+
+
 class EventType(StrEnum):
     STATE_CHANGED = "STATE_CHANGED"
     ACTION_STARTED = "ACTION_STARTED"

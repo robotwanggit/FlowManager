@@ -65,6 +65,7 @@ class FlowRunService:
             flow_run.status = FlowRunStatus.RUNNING
             flow_run.restarted_at = utcnow()
             for node_run in flow_run.node_runs:
+                node_run.completion_signal_results.clear()
                 if node_run.status is NodeRunStatus.SUSPENDED:
                     node_run.status = NodeRunStatus.READY
                     node_run.updated_at = utcnow()
@@ -143,6 +144,7 @@ class FlowRunService:
             node_run.status = NodeRunStatus.READY
             node_run.current_action = None
             node_run.ended_at = None
+            node_run.completion_signal_results.clear()
             node_run.updated_at = utcnow()
         selected_definition_ids = {run.node_definition_id for run in selected}
         downstream_ids = self._downstream_node_ids(flow.dependency_rules, selected_definition_ids)
@@ -150,6 +152,9 @@ class FlowRunService:
         for node_run in flow_run.node_runs:
             if node_run.node_definition_id in downstream_ids:
                 node_run.status = NodeRunStatus.PENDING
+                node_run.current_action = None
+                node_run.ended_at = None
+                node_run.completion_signal_results.clear()
                 node_run.updated_at = utcnow()
                 affected.append(
                     {
