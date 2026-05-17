@@ -52,7 +52,6 @@ def restart_node(node_run: NodeRun) -> NodeRun:
         NodeRunStatus.COMPLETED,
         NodeRunStatus.FAILED,
         NodeRunStatus.SUSPENDED,
-        NodeRunStatus.BLOCKED,
     }:
         raise ApiError(ErrorCode.INVALID_STATE, "Node run cannot be restarted", {"status": node_run.status})
     node_run.status = NodeRunStatus.READY

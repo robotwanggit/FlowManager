@@ -5,7 +5,7 @@ import type { FlowGraphStatus, NodeStatus } from "../../src/graph/types";
 
 describe("status identification", () => {
   it("renders key statuses for a 100-node graph", () => {
-    const statuses: NodeStatus[] = ["FAILED", "RUNNING", "BLOCKED", "COMPLETED", "SUSPENDED"];
+    const statuses: NodeStatus[] = ["FAILED", "RUNNING", "INCOMPLETE", "COMPLETED", "SUSPENDED"];
     const graph: FlowGraphStatus = {
       flowRunId: "run-100",
       nodes: Array.from({ length: 100 }, (_, index) => ({
@@ -22,7 +22,7 @@ describe("status identification", () => {
     };
 
     render(<FlowGraph graph={graph} />);
-    for (const label of ["Failed", "Running", "Blocked", "Completed", "Suspended"]) {
+    for (const label of ["Failed", "Running", "Incomplete", "Completed", "Suspended"]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
   });

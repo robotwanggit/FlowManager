@@ -130,7 +130,7 @@
 - [X] T053 [P] [US3] Implement flow graph status API service in frontend/src/services/flowGraphService.ts
 - [X] T054 [US3] Implement backend graph status assembler for GUI payloads in backend/src/flow_runs/graph_status.py
 - [X] T055 [US3] Connect graph status assembler to GET /flow-runs/{flowRunId}/graph in backend/src/api/flow_runs.py
-- [X] T056 [US3] Implement reusable status styling and labels for pending, ready, running, completed, failed, suspended, blocked, and skipped in frontend/src/graph/statusStyles.ts
+- [X] T056 [US3] Implement reusable status styling and labels for pending, ready, running, completed, failed, incomplete, and suspended in frontend/src/graph/statusStyles.ts
 - [X] T057 [US3] Implement flow graph visualization component with nodes, edges, loop indicators, dependency labels, and stable layout in frontend/src/graph/FlowGraph.tsx
 - [X] T058 [US3] Implement nested flow expansion panel while preserving parent context in frontend/src/graph/SubflowExpansion.tsx
 - [X] T059 [US3] Implement flow status page that loads graph status and renders refreshable state in frontend/src/flows/FlowStatusPage.tsx
@@ -145,7 +145,7 @@
 **Purpose**: Verify the complete feature against success criteria and remove only issues introduced by this implementation.
 
 - [X] T061 [P] Add success-criteria scale tests for 50-node definitions and 100-node run status restoration in backend/tests/integration/test_success_criteria_scale.py
-- [X] T062 [P] Add GUI usability timing check for 100-node failed, running, blocked, completed, and suspended status identification in frontend/tests/integration/statusIdentification.test.tsx
+- [X] T062 [P] Add GUI usability timing check for 100-node failed, running, incomplete, completed, and suspended status identification in frontend/tests/integration/statusIdentification.test.tsx
 - [X] T063 Run quickstart validation steps and record results in specs/001-flow-manager-tool/quickstart-results.md
 - [X] T064 Review diagnostics for secrets, credentials, license tokens, and sensitive design payloads in backend/src/flow_runs/events.py
 - [X] T065 Update developer usage documentation for backend and frontend commands in README.md

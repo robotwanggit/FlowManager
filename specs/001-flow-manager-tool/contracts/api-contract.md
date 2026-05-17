@@ -90,7 +90,7 @@ state, and nested-flow status summaries.
 `POST /flow-runs/{flowRunId}/suspend`
 
 Requests a safe suspend. Returns the persisted FlowRun state and a list of nodes
-that were running, suspended, completed, failed, pending, or blocked.
+that were pending, ready, running, completed, failed, incomplete, or suspended.
 
 ### Restart Flow Run
 

@@ -11,9 +11,8 @@ export const statusStyles: Record<NodeStatus, StatusStyle> = {
   RUNNING: { label: "Running", className: "status status-running" },
   COMPLETED: { label: "Completed", className: "status status-completed" },
   FAILED: { label: "Failed", className: "status status-failed" },
+  INCOMPLETE: { label: "Incomplete", className: "status status-incomplete" },
   SUSPENDED: { label: "Suspended", className: "status status-suspended" },
-  BLOCKED: { label: "Blocked", className: "status status-blocked" },
-  SKIPPED: { label: "Skipped", className: "status status-skipped" },
 };
 
 export function statusLabel(status: NodeStatus): string {

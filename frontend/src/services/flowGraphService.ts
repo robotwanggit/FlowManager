@@ -42,7 +42,7 @@ function demoGraphStatus(flowRunId: string): FlowGraphStatus {
         id: "power",
         label: "Power Plan",
         kind: "ACTION",
-        status: "BLOCKED",
+        status: "INCOMPLETE",
         currentAction: null,
         iteration: 0,
         isExpandable: false,

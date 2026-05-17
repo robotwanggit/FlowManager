@@ -70,7 +70,10 @@ button {
   border-left-color: #bd3d35;
 }
 
-.flow-node--blocked,
+.flow-node--incomplete {
+  border-left-color: #7a4fb3;
+}
+
 .flow-node--suspended {
   border-left-color: #a66a00;
 }

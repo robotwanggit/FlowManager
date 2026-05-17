@@ -31,7 +31,7 @@ Modify:
 - `backend/src/flow_runs/service.py`: restart impact analysis requiring approval before invalidating completed descendants.
 - `backend/src/flow_runs/graph_status.py`: add merge labels, lifecycle phase, configured signals, restart impact details, artifact references.
 - `frontend/src/graph/types.ts`: align node statuses, phase labels, merge edge details, hover/side-panel detail fields.
-- `frontend/src/graph/statusStyles.ts`: remove `BLOCKED`/`SKIPPED`, add `INCOMPLETE`.
+- `frontend/src/graph/statusStyles.ts`: remove legacy node statuses, add `INCOMPLETE`.
 - `frontend/src/graph/FlowGraph.tsx`: render compact phase label and expose node detail attributes.
 - `specs/001-flow-manager-tool/contracts/flow-definition-contract.md`: document product-aligned YAML/JSON fields.
 - `specs/001-flow-manager-tool/contracts/api-contract.md`: document agent/human actor-neutral action APIs and restart approval payloads.
@@ -82,7 +82,7 @@ $env:PYTHONPATH="$PWD\backend\src"
 uv run pytest backend/tests/unit/test_status_model.py -v
 ```
 
-Expected: FAIL because `NodeRunStatus` still includes `BLOCKED` and `SKIPPED`, and does not include `INCOMPLETE`.
+Expected: FAIL because `NodeRunStatus` still includes removed node statuses, and does not include `INCOMPLETE`.
 
 - [ ] **Step 3: Update backend enum**
 
@@ -99,7 +99,7 @@ class NodeRunStatus(StrEnum):
     SUSPENDED = "SUSPENDED"
 ```
 
-Leave `FlowRunStatus.BLOCKED` unchanged for now only if existing flow-level tests still need it. Do not emit `BLOCKED` or `SKIPPED` as node statuses.
+Leave `FlowRunStatus.BLOCKED` unchanged for now only if existing flow-level tests still need it. Do not emit removed node statuses.
 
 - [ ] **Step 4: Write failing frontend status test**
 
@@ -991,7 +991,7 @@ $env:PYTHONPATH="$PWD\backend\src"
 uv run pytest backend/tests/integration/test_selected_restart_impact.py -v
 ```
 
-Expected: FAIL because current implementation marks descendants `BLOCKED` and does not require approval.
+Expected: FAIL because current implementation marks descendants with a removed node status and does not require approval.
 
 - [ ] **Step 3: Update restart selected logic**
 
@@ -1336,8 +1336,7 @@ In `README.md`, add:
 
 Node runs expose two fields: lifecycle phase and status. Status values are
 `PENDING`, `READY`, `RUNNING`, `COMPLETED`, `FAILED`, `INCOMPLETE`, and
-`SUSPENDED`. The product status model does not expose node-level `BLOCKED` or
-`SKIPPED`.
+`SUSPENDED`. The product status model exposes only these seven node statuses.
 ```
 
 - [ ] **Step 4: Run full verification**

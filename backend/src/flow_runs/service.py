@@ -149,7 +149,7 @@ class FlowRunService:
         affected = []
         for node_run in flow_run.node_runs:
             if node_run.node_definition_id in downstream_ids:
-                node_run.status = NodeRunStatus.BLOCKED
+                node_run.status = NodeRunStatus.PENDING
                 node_run.updated_at = utcnow()
                 affected.append(
                     {

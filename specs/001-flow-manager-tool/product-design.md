@@ -181,10 +181,10 @@ Node status is one of:
   validation failed, such as a missing finish marker or missing required output.
 - `suspended`: execution was intentionally paused with state persisted.
 
-The MVP product status model intentionally excludes `blocked` and `skipped`.
-Conditions that prevent readiness remain represented through dependency,
-policy, validation, approval, or diagnostic details rather than separate node
-statuses.
+The MVP product status model intentionally exposes only these seven node
+statuses. Conditions that prevent readiness remain represented through
+dependency, policy, validation, approval, or diagnostic details rather than
+separate node statuses.
 
 ## 8. Loops And Reentrant Nodes
 

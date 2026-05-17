@@ -160,7 +160,7 @@ Represents execution state for one node in one flow run.
 - `id`: Stable identifier.
 - `flowRunId`: Owning run.
 - `nodeDefinitionId`: Definition being executed.
-- `status`: `PENDING`, `READY`, `RUNNING`, `COMPLETED`, `FAILED`, `SUSPENDED`, `BLOCKED`, or `SKIPPED`.
+- `status`: `PENDING`, `READY`, `RUNNING`, `COMPLETED`, `FAILED`, `INCOMPLETE`, `SUSPENDED`.
 - `currentAction`: `setup`, `prepare`, `fire`, `report`, `teardown`, or empty before start.
 - `iteration`: Current loop iteration count.
 - `startedAt`, `endedAt`, `updatedAt`: Node timestamps.
@@ -174,7 +174,9 @@ Represents execution state for one node in one flow run.
 **State Transitions**
 - `PENDING` -> `READY` when dependency rules are satisfied.
 - `READY` -> `RUNNING` when execution starts.
-- `RUNNING` -> `COMPLETED`, `FAILED`, `SUSPENDED`, or `BLOCKED`.
+- `RUNNING` -> `COMPLETED` when all configured completion signals pass.
+- `RUNNING` -> `INCOMPLETE` when execution appears to finish but configured completion validation fails.
+- `RUNNING` -> `FAILED` or `SUSPENDED` on failure or suspend.
 - `SUSPENDED` -> `READY` or `RUNNING` on restart depending on last safe action.
 - `COMPLETED` -> `READY` only through explicit restart with downstream impact reported.
 

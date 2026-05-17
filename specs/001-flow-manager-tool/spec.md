@@ -68,7 +68,7 @@ nodes unless a restart is requested.
    node states and relationship status are stored before execution stops.
 4. **Given** a suspended or interrupted flow, **When** the operator restarts it,
    **Then** the flow resumes from the stored states and reports which nodes are
-   completed, active, pending, failed, or blocked.
+   completed, active, pending, failed, incomplete, or suspended.
 
 ---
 
@@ -127,7 +127,8 @@ state changes.
   eligible after any one parent completes, after one or more parents complete,
   or after all parents complete.
 - **FR-005**: System MUST distinguish successful completion from failed,
-  suspended, blocked, and skipped node outcomes when evaluating dependencies.
+  incomplete, and suspended node outcomes when evaluating dependencies, with
+  dependency, policy, validation, and approval details determining readiness.
 - **FR-006**: System MUST support explicit loop or reentrant paths for nodes,
   including the condition that controls repeated execution.
 - **FR-007**: System MUST prevent accidental dependency cycles unless the user
@@ -146,10 +147,10 @@ state changes.
   restart it from the stored state.
 - **FR-014**: System MUST allow an operator to restart selected nodes or flows
   according to dependency rules and recorded downstream impact.
-- **FR-015**: System MUST report node status using at least pending, ready,
-  running, completed, failed, suspended, blocked, and skipped states.
+- **FR-015**: System MUST report node status using pending, ready, running,
+  completed, failed, incomplete, and suspended states.
 - **FR-016**: System MUST expose enough non-sensitive diagnostic context to
-  troubleshoot failed, blocked, suspended, or restarted flows.
+  troubleshoot failed, incomplete, suspended, or restarted flows.
 - **FR-017**: System MUST provide a GUI that shows nodes, dependencies, logical
   dependency conditions, loops or reentrant paths, hierarchy, and current node
   statuses.
@@ -192,7 +193,7 @@ state changes.
   eligibility result.
 - **SC-003**: After suspend and restart, at least 99% of node states in a flow
   run with 100 nodes are restored exactly as they were at suspend time.
-- **SC-004**: A user can identify failed, running, blocked, completed, and
+- **SC-004**: A user can identify failed, running, incomplete, completed, and
   suspended nodes in the GUI within 10 seconds for a 100-node flow.
 - **SC-005**: Flow validation identifies invalid dependency cycles, missing
   lifecycle actions, unresolved nested flows, and invalid loop rules before

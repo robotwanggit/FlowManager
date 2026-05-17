@@ -48,8 +48,8 @@ SubflowInstance.
 `condition` is:
 - `ANY_ONE`: child is eligible when any listed parent completes successfully.
 - `ONE_OR_MORE`: child is eligible when at least one listed parent completes
-  successfully; other parents may still be running or skipped according to
-  future explicit policy.
+  successfully; other parents may still be running or have terminal outcomes
+  according to future explicit policy.
 - `ALL`: child is eligible only when every listed parent completes successfully.
 
 ## Loop Rule

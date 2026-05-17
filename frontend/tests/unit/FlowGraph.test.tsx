@@ -41,4 +41,30 @@ describe("FlowGraph", () => {
     expect(screen.getByText(/a to sub/)).toBeTruthy();
     expect(screen.getByLabelText("Subflow subflow")).toBeTruthy();
   });
+
+  it("renders incomplete nodes with the incomplete visual state class", () => {
+    render(
+      <FlowGraph
+        graph={{
+          flowRunId: "run-incomplete",
+          nodes: [
+            {
+              id: "incomplete",
+              label: "Incomplete node",
+              kind: "ACTION",
+              status: "INCOMPLETE",
+              currentAction: null,
+              iteration: 0,
+              isExpandable: false,
+            },
+          ],
+          edges: [],
+          subflows: [],
+        }}
+      />,
+    );
+
+    const node = screen.getByText("Incomplete node").closest(".flow-node");
+    expect(node?.className).toContain("flow-node--incomplete");
+  });
 });

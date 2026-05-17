@@ -4,9 +4,8 @@ export type NodeStatus =
   | "RUNNING"
   | "COMPLETED"
   | "FAILED"
-  | "SUSPENDED"
-  | "BLOCKED"
-  | "SKIPPED";
+  | "INCOMPLETE"
+  | "SUSPENDED";
 
 export type FlowGraphNode = {
   id: string;

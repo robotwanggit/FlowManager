@@ -53,9 +53,8 @@ class NodeRunStatus(StrEnum):
     RUNNING = "RUNNING"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
+    INCOMPLETE = "INCOMPLETE"
     SUSPENDED = "SUSPENDED"
-    BLOCKED = "BLOCKED"
-    SKIPPED = "SKIPPED"
 
 
 class EventType(StrEnum):
