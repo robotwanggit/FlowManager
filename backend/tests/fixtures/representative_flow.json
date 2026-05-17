@@ -1,0 +1,29 @@
+{
+  "name": "Representative IC Flow",
+  "description": "Flexible flow with branches, dependencies, loop, and subflow",
+  "nodes": [
+    {"id": "entry", "name": "Entry", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "floorplan", "name": "Floorplan", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "power", "name": "Power Plan", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "place", "name": "Place", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "route", "name": "Route", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "timing", "name": "Timing Analysis", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "opt", "name": "Optimization", "kind": "ACTION", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"]},
+    {"id": "signoff", "name": "Signoff", "kind": "SUBFLOW", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"], "subflowDefinitionId": "signoff-flow"}
+  ],
+  "dependencyRules": [
+    {"id": "entry-to-floorplan", "parentNodeIds": ["entry"], "childNodeId": "floorplan", "condition": "ALL", "completionOutcome": "SUCCESS"},
+    {"id": "entry-to-power", "parentNodeIds": ["entry"], "childNodeId": "power", "condition": "ALL", "completionOutcome": "SUCCESS"},
+    {"id": "entry-to-place", "parentNodeIds": ["entry"], "childNodeId": "place", "condition": "ALL", "completionOutcome": "SUCCESS"},
+    {"id": "route-after-branches", "parentNodeIds": ["floorplan", "power", "place"], "childNodeId": "route", "condition": "ALL", "completionOutcome": "SUCCESS"},
+    {"id": "timing-after-route", "parentNodeIds": ["route"], "childNodeId": "timing", "condition": "ALL", "completionOutcome": "SUCCESS"},
+    {"id": "opt-loop", "parentNodeIds": ["timing"], "childNodeId": "opt", "condition": "ANY_ONE", "completionOutcome": "SUCCESS"},
+    {"id": "signoff-after-route-or-opt", "parentNodeIds": ["route", "opt"], "childNodeId": "signoff", "condition": "ANY_ONE", "completionOutcome": "SUCCESS"}
+  ],
+  "loopRules": [
+    {"id": "timing-closure-loop", "sourceNodeId": "timing", "targetNodeId": "opt", "repeatCondition": "timing violations remain", "maxIterations": 5, "onLimitReached": "REQUIRE_OPERATOR_DECISION"}
+  ],
+  "subflowInstances": [
+    {"id": "signoff-instance", "nodeDefinitionId": "signoff", "childFlowDefinitionId": "signoff-flow", "displayMode": "COLLAPSED"}
+  ]
+}

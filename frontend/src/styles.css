@@ -1,0 +1,100 @@
+:root {
+  font-family: "Segoe UI", sans-serif;
+  color: #20242c;
+  background: #f4f6f8;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  border: 1px solid #9aa7b4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #20242c;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+}
+
+.flow-status {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 2rem;
+}
+
+.flow-status > header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.flow-graph {
+  display: grid;
+  gap: 1rem;
+}
+
+.flow-graph__nodes {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.flow-node {
+  background: #ffffff;
+  border: 1px solid #d4dbe3;
+  border-left: 6px solid #9aa7b4;
+  border-radius: 8px;
+  min-height: 90px;
+  padding: 0.85rem;
+}
+
+.flow-node header {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.flow-node--completed {
+  border-left-color: #2f7d5b;
+}
+
+.flow-node--running,
+.flow-node--ready {
+  border-left-color: #2e6bd9;
+}
+
+.flow-node--failed {
+  border-left-color: #bd3d35;
+}
+
+.flow-node--blocked,
+.flow-node--suspended {
+  border-left-color: #a66a00;
+}
+
+.flow-graph__edges {
+  background: #ffffff;
+  border: 1px solid #d4dbe3;
+  border-radius: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 1rem;
+}
+
+.edge {
+  padding: 0.25rem 0;
+}
+
+.edge--loop {
+  font-weight: 700;
+}
+
+.subflow-expansion {
+  background: #ffffff;
+  border: 1px solid #b8c2cc;
+  border-radius: 8px;
+  padding: 1rem;
+}

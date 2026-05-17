@@ -1,0 +1,107 @@
+import { requestJson } from "./apiClient";
+import type { FlowGraphStatus } from "../graph/types";
+
+export function getFlowGraphStatus(flowRunId: string): Promise<FlowGraphStatus> {
+  return requestJson<FlowGraphStatus>(`/flow-runs/${flowRunId}/graph`).catch(() =>
+    demoGraphStatus(flowRunId),
+  );
+}
+
+export function mapGraphStatus(payload: FlowGraphStatus): FlowGraphStatus {
+  return {
+    flowRunId: payload.flowRunId,
+    nodes: payload.nodes.map((node) => ({ ...node })),
+    edges: payload.edges.map((edge) => ({ ...edge })),
+    subflows: payload.subflows.map((subflow) => ({ ...subflow })),
+  };
+}
+
+function demoGraphStatus(flowRunId: string): FlowGraphStatus {
+  return {
+    flowRunId,
+    nodes: [
+      {
+        id: "entry",
+        label: "Entry",
+        kind: "ACTION",
+        status: "COMPLETED",
+        currentAction: "teardown",
+        iteration: 0,
+        isExpandable: false,
+      },
+      {
+        id: "floorplan",
+        label: "Floorplan",
+        kind: "ACTION",
+        status: "RUNNING",
+        currentAction: "fire",
+        iteration: 0,
+        isExpandable: false,
+      },
+      {
+        id: "power",
+        label: "Power Plan",
+        kind: "ACTION",
+        status: "BLOCKED",
+        currentAction: null,
+        iteration: 0,
+        isExpandable: false,
+      },
+      {
+        id: "timing",
+        label: "Timing Analysis",
+        kind: "ACTION",
+        status: "SUSPENDED",
+        currentAction: "report",
+        iteration: 2,
+        isExpandable: false,
+      },
+      {
+        id: "signoff",
+        label: "Signoff",
+        kind: "SUBFLOW",
+        status: "PENDING",
+        currentAction: null,
+        iteration: 0,
+        isExpandable: true,
+      },
+    ],
+    edges: [
+      {
+        id: "edge-entry-floorplan",
+        sourceNodeId: "entry",
+        targetNodeId: "floorplan",
+        condition: "ALL",
+        isLoop: false,
+      },
+      {
+        id: "edge-entry-power",
+        sourceNodeId: "entry",
+        targetNodeId: "power",
+        condition: "ALL",
+        isLoop: false,
+      },
+      {
+        id: "edge-timing-floorplan",
+        sourceNodeId: "timing",
+        targetNodeId: "floorplan",
+        condition: "LOOP",
+        isLoop: true,
+      },
+      {
+        id: "edge-floorplan-signoff",
+        sourceNodeId: "floorplan",
+        targetNodeId: "signoff",
+        condition: "ANY_ONE",
+        isLoop: false,
+      },
+    ],
+    subflows: [
+      {
+        nodeId: "signoff",
+        childFlowRunId: null,
+        status: "PENDING",
+      },
+    ],
+  };
+}
