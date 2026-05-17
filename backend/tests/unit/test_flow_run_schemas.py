@@ -117,7 +117,14 @@ def test_selected_restart_clears_selected_and_downstream_completion_signal_resul
         flow_definition_repository=_StaticRepository(flow),
         flow_run_repository=_StaticRepository(flow_run),
     )
-    service._restart_selected(flow_run, {"node-run-a"})
+    service.restart(
+        flow_run.id,
+        {
+            "mode": "SELECTED_NODES",
+            "nodeRunIds": ["node-run-a"],
+            "approval": {"approved": True},
+        },
+    )
 
     assert selected.current_action is None
     assert selected.ended_at is None
@@ -133,3 +140,7 @@ class _StaticRepository:
 
     def get(self, item_id: str) -> object:
         return self.item
+
+    def save(self, item: object) -> object:
+        self.item = item
+        return item

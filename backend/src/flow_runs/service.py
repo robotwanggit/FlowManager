@@ -61,6 +61,8 @@ class FlowRunService:
     def restart(self, flow_run_id: str, request: dict) -> dict:
         flow_run = self._require_run(flow_run_id)
         mode = request.get("mode", "WHOLE_FLOW")
+        approval_required = False
+        refresh_ready_nodes = False
         if mode == "WHOLE_FLOW":
             flow_run.status = FlowRunStatus.RUNNING
             flow_run.restarted_at = utcnow()
@@ -70,22 +72,27 @@ class FlowRunService:
                     node_run.status = NodeRunStatus.READY
                     node_run.updated_at = utcnow()
             affected: list[dict] = []
+            refresh_ready_nodes = True
         elif mode == "SELECTED_NODES":
             node_run_ids = set(request.get("nodeRunIds", []))
-            affected = self._restart_selected(flow_run, node_run_ids)
+            approved = (request.get("approval") or {}).get("approved") is True
+            affected, approval_required = self._restart_selected(flow_run, node_run_ids, approved)
         else:
             raise ApiError(ErrorCode.VALIDATION_ERROR, "Unsupported restart mode", {"mode": mode})
 
-        record_event(
-            flow_run,
-            EventType.RESTARTED,
-            request.get("reason", "Flow run restarted"),
-            details={"mode": mode, "affectedDownstreamNodes": affected},
-        )
-        self._refresh_ready_nodes(flow_run)
-        self.flow_runs.save(flow_run)
+        if not approval_required:
+            record_event(
+                flow_run,
+                EventType.RESTARTED,
+                request.get("reason", "Flow run restarted"),
+                details={"mode": mode, "affectedDownstreamNodes": affected},
+            )
+            if refresh_ready_nodes:
+                self._refresh_ready_nodes(flow_run)
+            self.flow_runs.save(flow_run)
         response = flow_run_to_document(flow_run)
         response["affectedDownstreamNodes"] = affected
+        response["approvalRequired"] = approval_required
         return response
 
     def events(self, flow_run_id: str, node_run_id: str | None = None) -> dict:
@@ -133,22 +140,49 @@ class FlowRunService:
                 node_run.status = NodeRunStatus.READY
                 node_run.updated_at = utcnow()
 
-    def _restart_selected(self, flow_run: FlowRun, node_run_ids: set[str]) -> list[dict]:
+    def _restart_selected(
+        self,
+        flow_run: FlowRun,
+        node_run_ids: set[str],
+        approved: bool,
+    ) -> tuple[list[dict], bool]:
         flow = self.flow_definitions.get(flow_run.flow_definition_id)
         if not flow:
-            return []
+            return [], False
         selected = [run for run in flow_run.node_runs if run.id in node_run_ids]
         if len(selected) != len(node_run_ids):
             raise ApiError(ErrorCode.NOT_FOUND, "One or more selected node runs were not found")
+        selected_definition_ids = {run.node_definition_id for run in selected}
+        downstream_ids = self._downstream_node_ids(flow.dependency_rules, selected_definition_ids)
+        affected = []
+        for node_run in flow_run.node_runs:
+            if node_run.node_definition_id in downstream_ids:
+                was_completed = node_run.status is NodeRunStatus.COMPLETED
+                affected.append(
+                    {
+                        "nodeRunId": node_run.id,
+                        "nodeDefinitionId": node_run.node_definition_id,
+                        "status": node_run.status.value,
+                        "invalidatedArtifacts": [],
+                        "reason": (
+                            "completed descendant depends on restarted node"
+                            if was_completed
+                            else "descendant depends on restarted node"
+                        ),
+                    }
+                )
+        approval_required = (
+            any(item["status"] == NodeRunStatus.COMPLETED.value for item in affected)
+            and not approved
+        )
+        if approval_required:
+            return affected, True
         for node_run in selected:
             node_run.status = NodeRunStatus.READY
             node_run.current_action = None
             node_run.ended_at = None
             node_run.completion_signal_results.clear()
             node_run.updated_at = utcnow()
-        selected_definition_ids = {run.node_definition_id for run in selected}
-        downstream_ids = self._downstream_node_ids(flow.dependency_rules, selected_definition_ids)
-        affected = []
         for node_run in flow_run.node_runs:
             if node_run.node_definition_id in downstream_ids:
                 node_run.status = NodeRunStatus.PENDING
@@ -156,16 +190,11 @@ class FlowRunService:
                 node_run.ended_at = None
                 node_run.completion_signal_results.clear()
                 node_run.updated_at = utcnow()
-                affected.append(
-                    {
-                        "nodeRunId": node_run.id,
-                        "nodeDefinitionId": node_run.node_definition_id,
-                        "status": node_run.status.value,
-                    }
-                )
+        for item in affected:
+            item["status"] = NodeRunStatus.PENDING.value
         flow_run.status = FlowRunStatus.RUNNING
         flow_run.restarted_at = utcnow()
-        return affected
+        return affected, False
 
     def _downstream_node_ids(self, dependency_rules: list, roots: set[str]) -> set[str]:
         downstream: set[str] = set()
