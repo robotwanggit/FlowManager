@@ -34,6 +34,12 @@ class GraphStatusAssembler:
                     "kind": node.kind.value,
                     "status": node_run.status.value if node_run else "PENDING",
                     "currentAction": node_run.current_action.value if node_run and node_run.current_action else None,
+                    "lifecyclePhase": node_run.current_action.value if node_run and node_run.current_action else None,
+                    "configuredCompletionSignals": [
+                        signal.kind.value for signal in node.completion_signals
+                    ],
+                    "parameters": node.parameters,
+                    "workDir": node.parameters.get("work_dir"),
                     "iteration": node_run.iteration if node_run else 0,
                     "isExpandable": any(
                         instance.node_definition_id == node.id for instance in flow.subflow_instances
@@ -43,6 +49,14 @@ class GraphStatusAssembler:
 
         edges = []
         for rule in flow.dependency_rules:
+            merge_rule = {
+                "parentNodeIds": rule.parent_node_ids,
+                "condition": rule.condition.value,
+                "requiredParentCount": rule.required_parent_count,
+                "eligibleParentStatuses": [
+                    status.value for status in rule.eligible_parent_statuses
+                ],
+            }
             for parent_id in rule.parent_node_ids:
                 edges.append(
                     {
@@ -55,6 +69,7 @@ class GraphStatusAssembler:
                         "eligibleParentStatuses": [
                             status.value for status in rule.eligible_parent_statuses
                         ],
+                        "mergeRule": merge_rule,
                     }
                 )
         for rule in flow.loop_rules:

@@ -16,6 +16,10 @@ describe("FlowGraph", () => {
               kind: "ACTION",
               status: "COMPLETED",
               currentAction: "teardown",
+              lifecyclePhase: "teardown",
+              configuredCompletionSignals: ["EXIT_CODE"],
+              parameters: { work_dir: "/tmp/flow/a" },
+              workDir: "/tmp/flow/a",
               iteration: 0,
               isExpandable: false,
             },
@@ -25,6 +29,10 @@ describe("FlowGraph", () => {
               kind: "SUBFLOW",
               status: "RUNNING",
               currentAction: "fire",
+              lifecyclePhase: "fire",
+              configuredCompletionSignals: ["REPORT_CHECK"],
+              parameters: {},
+              workDir: null,
               iteration: 1,
               isExpandable: true,
             },
@@ -46,6 +54,9 @@ describe("FlowGraph", () => {
     );
 
     expect(screen.getByText("Completed")).toBeTruthy();
+    expect(screen.getByTitle("Lifecycle phase: fire")).toBeTruthy();
+    expect(screen.getAllByText("fire")).toHaveLength(1);
+    expect(screen.getByTitle("Working directory: /tmp/flow/a")).toBeTruthy();
     expect(screen.getByText(/a to sub/)).toBeTruthy();
     expect(screen.getByLabelText("Subflow subflow")).toBeTruthy();
   });
@@ -62,6 +73,10 @@ describe("FlowGraph", () => {
               kind: "ACTION",
               status: "INCOMPLETE",
               currentAction: null,
+              lifecyclePhase: null,
+              configuredCompletionSignals: [],
+              parameters: {},
+              workDir: null,
               iteration: 0,
               isExpandable: false,
             },

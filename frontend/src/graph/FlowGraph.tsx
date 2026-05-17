@@ -1,4 +1,4 @@
-import type { FlowGraphStatus } from "./types";
+import type { FlowGraphNode, FlowGraphStatus } from "./types";
 import { statusLabel } from "./statusStyles";
 import { SubflowExpansion } from "./SubflowExpansion";
 
@@ -20,7 +20,16 @@ export function FlowGraph({ graph, expandedNodeId = null }: Props) {
               <strong>{node.label}</strong>
               <span>{statusLabel(node.status)}</span>
             </header>
-            {node.currentAction ? <p>{node.currentAction}</p> : null}
+            {node.lifecyclePhase ? (
+              <p className="flow-node__phase" title={`Lifecycle phase: ${node.lifecyclePhase}`}>
+                {node.lifecyclePhase}
+              </p>
+            ) : null}
+            {node.workDir ? (
+              <p className="flow-node__work-dir" title={`Working directory: ${node.workDir}`}>
+                {node.workDir}
+              </p>
+            ) : null}
             {node.iteration > 0 ? <p>Iteration {node.iteration}</p> : null}
           </article>
         ))}
@@ -33,7 +42,7 @@ export function FlowGraph({ graph, expandedNodeId = null }: Props) {
         ))}
       </ul>
       {expandedNode && expandedSubflow ? (
-        <SubflowExpansion parentNode={expandedNode} subflow={expandedSubflow} />
+        <SubflowExpansion parentNode={expandedNode as FlowGraphNode} subflow={expandedSubflow} />
       ) : null}
     </div>
   );

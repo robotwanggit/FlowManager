@@ -146,6 +146,12 @@ Returns a GUI-oriented graph:
       "targetNodeId": "node-b",
       "condition": "ALL",
       "isLoop": false,
+      "mergeRule": {
+        "parentNodeIds": ["node-a"],
+        "condition": "ALL",
+        "requiredParentCount": null,
+        "eligibleParentStatuses": ["COMPLETED"]
+      },
       "requiredParentCount": null,
       "eligibleParentStatuses": ["COMPLETED"]
     }
@@ -160,11 +166,14 @@ Returns a GUI-oriented graph:
 }
 ```
 
-Dependency edges include the merge rule metadata used by the executor:
+Dependency edges include the `mergeRule` metadata used by the executor:
+`parentNodeIds` lists the parents considered by the rule; `condition` identifies
+the merge condition;
 `requiredParentCount` is populated for `AT_LEAST_N` rules and null otherwise;
-`eligibleParentStatuses` lists the parent statuses that satisfy the edge. Loop-only
-edges use `condition: "LOOP"`, `requiredParentCount: null`, and an empty
-`eligibleParentStatuses` list.
+`eligibleParentStatuses` lists the parent statuses that satisfy the edge. The
+flat `condition`, `requiredParentCount`, and `eligibleParentStatuses` fields are
+preserved for compatibility. Loop-only edges use `condition: "LOOP"`,
+`requiredParentCount: null`, and an empty `eligibleParentStatuses` list.
 
 ## Execution Events
 

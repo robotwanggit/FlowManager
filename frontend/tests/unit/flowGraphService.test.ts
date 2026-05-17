@@ -12,6 +12,10 @@ describe("mapGraphStatus", () => {
           kind: "ACTION",
           status: "COMPLETED",
           currentAction: "teardown",
+          lifecyclePhase: "teardown",
+          configuredCompletionSignals: ["EXIT_CODE"],
+          parameters: { work_dir: "/tmp/node-a" },
+          workDir: "/tmp/node-a",
           iteration: 0,
           isExpandable: false,
         },
@@ -25,6 +29,12 @@ describe("mapGraphStatus", () => {
           isLoop: false,
           requiredParentCount: null,
           eligibleParentStatuses: ["COMPLETED"],
+          mergeRule: {
+            parentNodeIds: ["a"],
+            condition: "ALL",
+            requiredParentCount: null,
+            eligibleParentStatuses: ["COMPLETED"],
+          },
         },
       ],
       subflows: [],
@@ -32,5 +42,11 @@ describe("mapGraphStatus", () => {
 
     expect(mapped.nodes[0].status).toBe("COMPLETED");
     expect(mapped.edges[0].condition).toBe("ALL");
+    expect(mapped.edges[0].mergeRule).toEqual({
+      parentNodeIds: ["a"],
+      condition: "ALL",
+      requiredParentCount: null,
+      eligibleParentStatuses: ["COMPLETED"],
+    });
   });
 });
