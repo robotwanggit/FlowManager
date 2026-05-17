@@ -87,7 +87,7 @@
 
 ### Tests for User Story 2
 
-- [X] T032 [P] [US2] Add dependency evaluation unit tests for ANY_ONE, ONE_OR_MORE, and ALL completion policies in backend/tests/unit/test_dependency_evaluator.py
+- [X] T032 [P] [US2] Add dependency evaluation unit tests for ANY, ALL, and AT_LEAST_N completion policies in backend/tests/unit/test_dependency_evaluator.py
 - [X] T033 [P] [US2] Add lifecycle state machine unit tests for setup, prepare, fire, report, and teardown order in backend/tests/unit/test_lifecycle_state_machine.py
 - [X] T034 [P] [US2] Add flow run contract tests for start, get, suspend, restart, graph, and events endpoints in backend/tests/contract/test_flow_run_contract.py
 - [X] T035 [P] [US2] Add suspend and restart persistence integration tests in backend/tests/integration/test_suspend_restart.py
@@ -201,7 +201,7 @@ Task: "T022 [P] [US1] Add portable flow document validation tests in backend/tes
 ## Parallel Example: User Story 2
 
 ```text
-Task: "T032 [P] [US2] Add dependency evaluation unit tests for ANY_ONE, ONE_OR_MORE, and ALL completion policies in backend/tests/unit/test_dependency_evaluator.py"
+Task: "T032 [P] [US2] Add dependency evaluation unit tests for ANY, ALL, and AT_LEAST_N completion policies in backend/tests/unit/test_dependency_evaluator.py"
 Task: "T033 [P] [US2] Add lifecycle state machine unit tests for setup, prepare, fire, report, and teardown order in backend/tests/unit/test_lifecycle_state_machine.py"
 Task: "T034 [P] [US2] Add flow run contract tests for start, get, suspend, restart, graph, and events endpoints in backend/tests/contract/test_flow_run_contract.py"
 Task: "T035 [P] [US2] Add suspend and restart persistence integration tests in backend/tests/integration/test_suspend_restart.py"

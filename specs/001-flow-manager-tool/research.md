@@ -16,12 +16,13 @@ instances remain first-class concepts instead of being hidden inside scripts.
 - External workflow engine first: deferred because initial scope needs a clear
   domain model and contract before introducing engine-specific behavior.
 
-## Decision: Use explicit dependency policies for ANY_ONE, ONE_OR_MORE, and ALL
+## Decision: Use explicit dependency policies for ANY, ALL, and AT_LEAST_N
 
 **Rationale**: The user requested logical dependency conditions such as one or
 more or all dependent nodes complete. Named policies make authoring, validation,
-testing, and GUI display unambiguous. Successful completion is the default
-meaning of "complete"; failure/skip handling is recorded separately.
+testing, and GUI display unambiguous. `eligibleParentStatuses` defines which
+parent statuses count, and `requiredParentCount` defines the threshold for
+`AT_LEAST_N`.
 
 **Alternatives considered**:
 - Arbitrary boolean expressions: deferred because it expands scope and makes GUI

@@ -12,13 +12,13 @@
     {"id": "signoff", "name": "Signoff", "kind": "SUBFLOW", "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"], "subflowDefinitionId": "signoff-flow"}
   ],
   "dependencyRules": [
-    {"id": "entry-to-floorplan", "parentNodeIds": ["entry"], "childNodeId": "floorplan", "condition": "ALL", "completionOutcome": "SUCCESS"},
-    {"id": "entry-to-power", "parentNodeIds": ["entry"], "childNodeId": "power", "condition": "ALL", "completionOutcome": "SUCCESS"},
-    {"id": "entry-to-place", "parentNodeIds": ["entry"], "childNodeId": "place", "condition": "ALL", "completionOutcome": "SUCCESS"},
-    {"id": "route-after-branches", "parentNodeIds": ["floorplan", "power", "place"], "childNodeId": "route", "condition": "ALL", "completionOutcome": "SUCCESS"},
-    {"id": "timing-after-route", "parentNodeIds": ["route"], "childNodeId": "timing", "condition": "ALL", "completionOutcome": "SUCCESS"},
-    {"id": "opt-loop", "parentNodeIds": ["timing"], "childNodeId": "opt", "condition": "ANY_ONE", "completionOutcome": "SUCCESS"},
-    {"id": "signoff-after-route-or-opt", "parentNodeIds": ["route", "opt"], "childNodeId": "signoff", "condition": "ANY_ONE", "completionOutcome": "SUCCESS"}
+    {"id": "entry-to-floorplan", "parentNodeIds": ["entry"], "childNodeId": "floorplan", "condition": "ALL", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "entry-to-power", "parentNodeIds": ["entry"], "childNodeId": "power", "condition": "ALL", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "entry-to-place", "parentNodeIds": ["entry"], "childNodeId": "place", "condition": "ALL", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "route-after-branches", "parentNodeIds": ["floorplan", "power", "place"], "childNodeId": "route", "condition": "ALL", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "timing-after-route", "parentNodeIds": ["route"], "childNodeId": "timing", "condition": "ALL", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "opt-loop", "parentNodeIds": ["timing"], "childNodeId": "opt", "condition": "ANY", "eligibleParentStatuses": ["COMPLETED"]},
+    {"id": "signoff-after-route-or-opt", "parentNodeIds": ["route", "opt"], "childNodeId": "signoff", "condition": "AT_LEAST_N", "requiredParentCount": 1, "eligibleParentStatuses": ["COMPLETED"]}
   ],
   "loopRules": [
     {"id": "timing-closure-loop", "sourceNodeId": "timing", "targetNodeId": "opt", "repeatCondition": "timing violations remain", "maxIterations": 5, "onLimitReached": "REQUIRE_OPERATOR_DECISION"}

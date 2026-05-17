@@ -2,7 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from flow_definitions.enums import LIFECYCLE_ORDER, NodeKind, ValidationStatus
+from flow_definitions.enums import (
+    LIFECYCLE_ORDER,
+    DependencyCondition,
+    NodeKind,
+    ValidationStatus,
+)
 from flow_definitions.models import FlowDefinition
 
 
@@ -82,6 +87,18 @@ class FlowDefinitionValidator:
             if rule.child_node_id in rule.parent_node_ids:
                 findings.append(
                     ValidationFinding("SELF_DEPENDENCY", "Dependency cannot target itself", rule.id)
+                )
+            if rule.condition is DependencyCondition.AT_LEAST_N and (
+                rule.required_parent_count is None
+                or rule.required_parent_count < 1
+                or rule.required_parent_count > len(rule.parent_node_ids)
+            ):
+                findings.append(
+                    ValidationFinding(
+                        "INVALID_REQUIRED_PARENT_COUNT",
+                        "AT_LEAST_N dependency requires requiredParentCount between 1 and parent count",
+                        rule.id,
+                    )
                 )
 
         loop_edges = {(rule.source_node_id, rule.target_node_id) for rule in flow.loop_rules}

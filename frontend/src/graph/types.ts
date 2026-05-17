@@ -21,8 +21,10 @@ export type FlowGraphEdge = {
   id: string;
   sourceNodeId: string;
   targetNodeId: string;
-  condition: "ANY_ONE" | "ONE_OR_MORE" | "ALL" | "LOOP";
+  condition: "ANY" | "ALL" | "AT_LEAST_N" | "LOOP";
   isLoop: boolean;
+  requiredParentCount: number | null;
+  eligibleParentStatuses: NodeStatus[];
 };
 
 export type FlowGraphSubflow = {

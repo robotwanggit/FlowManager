@@ -73,6 +73,8 @@ function demoGraphStatus(flowRunId: string): FlowGraphStatus {
         targetNodeId: "floorplan",
         condition: "ALL",
         isLoop: false,
+        requiredParentCount: null,
+        eligibleParentStatuses: ["COMPLETED"],
       },
       {
         id: "edge-entry-power",
@@ -80,6 +82,8 @@ function demoGraphStatus(flowRunId: string): FlowGraphStatus {
         targetNodeId: "power",
         condition: "ALL",
         isLoop: false,
+        requiredParentCount: null,
+        eligibleParentStatuses: ["COMPLETED"],
       },
       {
         id: "edge-timing-floorplan",
@@ -87,13 +91,17 @@ function demoGraphStatus(flowRunId: string): FlowGraphStatus {
         targetNodeId: "floorplan",
         condition: "LOOP",
         isLoop: true,
+        requiredParentCount: null,
+        eligibleParentStatuses: [],
       },
       {
         id: "edge-floorplan-signoff",
         sourceNodeId: "floorplan",
         targetNodeId: "signoff",
-        condition: "ANY_ONE",
+        condition: "ANY",
         isLoop: false,
+        requiredParentCount: null,
+        eligibleParentStatuses: ["COMPLETED"],
       },
     ],
     subflows: [

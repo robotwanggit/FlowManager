@@ -30,7 +30,15 @@ describe("FlowGraph", () => {
             },
           ],
           edges: [
-            { id: "edge-a-sub", sourceNodeId: "a", targetNodeId: "sub", condition: "ALL", isLoop: true },
+            {
+              id: "edge-a-sub",
+              sourceNodeId: "a",
+              targetNodeId: "sub",
+              condition: "ALL",
+              isLoop: true,
+              requiredParentCount: null,
+              eligibleParentStatuses: ["COMPLETED"],
+            },
           ],
           subflows: [{ nodeId: "sub", childFlowRunId: "child-run", status: "RUNNING" }],
         }}

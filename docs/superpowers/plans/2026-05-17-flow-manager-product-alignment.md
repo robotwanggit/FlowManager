@@ -242,7 +242,7 @@ def test_resolution_returns_satisfied_parent_context() -> None:
         "satisfied": True,
         "satisfiedParentNodeIds": ["a", "c"],
         "requiredParentCount": 2,
-        "eligibleStatuses": ["COMPLETED"],
+        "eligibleParentStatuses": ["COMPLETED"],
     }
 ```
 
@@ -350,7 +350,7 @@ def dependency_resolution(
         "satisfied": len(satisfied_parent_ids) >= required_count,
         "satisfiedParentNodeIds": satisfied_parent_ids,
         "requiredParentCount": required_count,
-        "eligibleStatuses": [status.value for status in rule.eligible_parent_statuses],
+        "eligibleParentStatuses": [status.value for status in rule.eligible_parent_statuses],
     }
 
 
@@ -382,7 +382,7 @@ $env:PYTHONPATH="$PWD\backend\src"
 uv run pytest backend/tests/unit/test_dependency_evaluator.py backend/tests/unit/test_flow_definition_document.py -v
 ```
 
-Expected: all tests pass after updating any fixture conditions from `ANY_ONE` or `ONE_OR_MORE` to `ANY`.
+Expected: all tests pass after updating fixtures and docs to use `ANY`, `ALL`, and `AT_LEAST_N`.
 
 - [ ] **Step 8: Commit**
 

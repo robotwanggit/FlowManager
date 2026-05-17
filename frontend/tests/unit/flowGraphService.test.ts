@@ -23,6 +23,8 @@ describe("mapGraphStatus", () => {
           targetNodeId: "b",
           condition: "ALL",
           isLoop: false,
+          requiredParentCount: null,
+          eligibleParentStatuses: ["COMPLETED"],
         },
       ],
       subflows: [],

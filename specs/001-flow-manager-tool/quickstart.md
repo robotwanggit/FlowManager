@@ -9,7 +9,7 @@ Create a flow with:
 - One entry node.
 - Three parallel child branches from the entry node.
 - One downstream node depending on multiple parents with `ALL`.
-- One downstream node depending on multiple parents with `ANY_ONE`.
+- One downstream node depending on multiple parents with `ANY`.
 - One explicit loop rule from timing analysis back to optimization.
 - One subflow node that references a reusable signoff flow.
 
@@ -32,8 +32,8 @@ action progress through setup, prepare, fire, report, and teardown.
 
 ## 4. Verify Dependency Conditions
 
-Complete parent nodes in different orders for `ANY_ONE`, `ONE_OR_MORE`, and
-`ALL` dependency rules.
+Complete parent nodes in different orders for `ANY`, `ALL`, and `AT_LEAST_N`
+dependency rules.
 
 Expected result: each child becomes eligible only when its configured condition
 is satisfied.

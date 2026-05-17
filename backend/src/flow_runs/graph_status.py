@@ -51,6 +51,10 @@ class GraphStatusAssembler:
                         "targetNodeId": rule.child_node_id,
                         "condition": rule.condition.value,
                         "isLoop": (parent_id, rule.child_node_id) in loop_edges,
+                        "requiredParentCount": rule.required_parent_count,
+                        "eligibleParentStatuses": [
+                            status.value for status in rule.eligible_parent_statuses
+                        ],
                     }
                 )
         for rule in flow.loop_rules:
@@ -63,6 +67,8 @@ class GraphStatusAssembler:
                         "targetNodeId": rule.target_node_id,
                         "condition": "LOOP",
                         "isLoop": True,
+                        "requiredParentCount": None,
+                        "eligibleParentStatuses": [],
                     }
                 )
 

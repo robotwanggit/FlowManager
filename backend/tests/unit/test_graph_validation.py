@@ -49,3 +49,55 @@ def test_explicit_loop_allows_cycle_edge() -> None:
     )
     result = FlowDefinitionValidator().validate(flow)
     assert result.validation_status == "VALID"
+
+
+def test_at_least_n_dependency_requires_threshold() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Missing threshold",
+            "nodes": [base_node("a"), base_node("b")],
+            "dependencyRules": [
+                {
+                    "id": "merge",
+                    "parentNodeIds": ["a"],
+                    "childNodeId": "b",
+                    "condition": "AT_LEAST_N",
+                }
+            ],
+        }
+    )
+    result = FlowDefinitionValidator().validate(flow)
+    assert result.validation_status == "INVALID"
+    assert any(finding.code == "INVALID_REQUIRED_PARENT_COUNT" for finding in result.findings)
+
+
+def test_at_least_n_dependency_rejects_out_of_range_threshold() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Bad threshold",
+            "nodes": [base_node("a"), base_node("b"), base_node("c")],
+            "dependencyRules": [
+                {
+                    "id": "zero",
+                    "parentNodeIds": ["a"],
+                    "childNodeId": "b",
+                    "condition": "AT_LEAST_N",
+                    "requiredParentCount": 0,
+                },
+                {
+                    "id": "too-many",
+                    "parentNodeIds": ["a"],
+                    "childNodeId": "c",
+                    "condition": "AT_LEAST_N",
+                    "requiredParentCount": 2,
+                },
+            ],
+        }
+    )
+    result = FlowDefinitionValidator().validate(flow)
+    assert result.validation_status == "INVALID"
+    assert [
+        finding.target
+        for finding in result.findings
+        if finding.code == "INVALID_REQUIRED_PARENT_COUNT"
+    ] == ["zero", "too-many"]

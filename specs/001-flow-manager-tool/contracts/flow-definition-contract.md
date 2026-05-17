@@ -41,16 +41,19 @@ SubflowInstance.
   "parentNodeIds": ["floorplan", "power-plan"],
   "childNodeId": "route",
   "condition": "ALL",
-  "completionOutcome": "SUCCESS"
+  "eligibleParentStatuses": ["COMPLETED"]
 }
 ```
 
 `condition` is:
-- `ANY_ONE`: child is eligible when any listed parent completes successfully.
-- `ONE_OR_MORE`: child is eligible when at least one listed parent completes
-  successfully; other parents may still be running or have terminal outcomes
-  according to future explicit policy.
-- `ALL`: child is eligible only when every listed parent completes successfully.
+- `ANY`: child is eligible when any listed parent has an eligible status.
+- `ALL`: child is eligible only when every listed parent has an eligible status.
+- `AT_LEAST_N`: child is eligible when at least `requiredParentCount` parents
+  have eligible statuses.
+
+`eligibleParentStatuses` defaults to `["COMPLETED"]` when omitted.
+`requiredParentCount` is required for `AT_LEAST_N` and must be between 1 and
+the number of listed parents.
 
 ## Loop Rule
 

@@ -10,6 +10,7 @@ from flow_definitions.enums import (
     DisplayMode,
     LifecycleAction,
     LoopLimitAction,
+    NodeRunStatus,
     NodeKind,
     ValidationStatus,
 )
@@ -45,7 +46,10 @@ class DependencyRule:
     parent_node_ids: list[str]
     child_node_id: str
     condition: DependencyCondition = DependencyCondition.ALL
-    completion_outcome: str = "SUCCESS"
+    eligible_parent_statuses: list[NodeRunStatus] = field(
+        default_factory=lambda: [NodeRunStatus.COMPLETED]
+    )
+    required_parent_count: int | None = None
     description: str | None = None
 
 

@@ -65,8 +65,9 @@ Represents logical eligibility from parent nodes to a child node.
 - `flowDefinitionId`: Owning flow definition.
 - `parentNodeIds`: One or more parent node identifiers.
 - `childNodeId`: Child node identifier.
-- `condition`: `ANY_ONE`, `ONE_OR_MORE`, or `ALL`.
-- `completionOutcome`: Default `SUCCESS`; may include explicitly allowed skip or failure handling later.
+- `condition`: `ANY`, `ALL`, or `AT_LEAST_N`.
+- `eligibleParentStatuses`: Parent node statuses that satisfy the rule; defaults to `COMPLETED`.
+- `requiredParentCount`: Required when `condition` is `AT_LEAST_N`.
 - `description`: Optional user-facing explanation.
 
 **Relationships**

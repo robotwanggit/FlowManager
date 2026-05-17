@@ -145,7 +145,9 @@ Returns a GUI-oriented graph:
       "sourceNodeId": "node-a",
       "targetNodeId": "node-b",
       "condition": "ALL",
-      "isLoop": false
+      "isLoop": false,
+      "requiredParentCount": null,
+      "eligibleParentStatuses": ["COMPLETED"]
     }
   ],
   "subflows": [
@@ -157,6 +159,12 @@ Returns a GUI-oriented graph:
   ]
 }
 ```
+
+Dependency edges include the merge rule metadata used by the executor:
+`requiredParentCount` is populated for `AT_LEAST_N` rules and null otherwise;
+`eligibleParentStatuses` lists the parent statuses that satisfy the edge. Loop-only
+edges use `condition: "LOOP"`, `requiredParentCount: null`, and an empty
+`eligibleParentStatuses` list.
 
 ## Execution Events
 

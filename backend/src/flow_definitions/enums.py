@@ -26,9 +26,9 @@ class NodeKind(StrEnum):
 
 
 class DependencyCondition(StrEnum):
-    ANY_ONE = "ANY_ONE"
-    ONE_OR_MORE = "ONE_OR_MORE"
+    ANY = "ANY"
     ALL = "ALL"
+    AT_LEAST_N = "AT_LEAST_N"
 
 
 class ValidationStatus(StrEnum):

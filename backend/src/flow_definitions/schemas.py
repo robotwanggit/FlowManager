@@ -8,6 +8,7 @@ from flow_definitions.enums import (
     LifecycleAction,
     LoopLimitAction,
     NodeKind,
+    NodeRunStatus,
     ValidationStatus,
 )
 from flow_definitions.models import (
@@ -45,7 +46,11 @@ def dependency_from_document(data: dict[str, Any]) -> DependencyRule:
         parent_node_ids=list(data["parentNodeIds"]),
         child_node_id=data["childNodeId"],
         condition=_enum(DependencyCondition, data.get("condition", DependencyCondition.ALL)),
-        completion_outcome=data.get("completionOutcome", "SUCCESS"),
+        eligible_parent_statuses=[
+            _enum(NodeRunStatus, status)
+            for status in data.get("eligibleParentStatuses", ["COMPLETED"])
+        ],
+        required_parent_count=data.get("requiredParentCount"),
         description=data.get("description"),
     )
 
@@ -118,7 +123,10 @@ def flow_to_document(flow: FlowDefinition) -> dict[str, Any]:
                 "parentNodeIds": rule.parent_node_ids,
                 "childNodeId": rule.child_node_id,
                 "condition": rule.condition.value,
-                "completionOutcome": rule.completion_outcome,
+                "eligibleParentStatuses": [
+                    status.value for status in rule.eligible_parent_statuses
+                ],
+                "requiredParentCount": rule.required_parent_count,
                 "description": rule.description,
             }
             for rule in flow.dependency_rules
