@@ -62,3 +62,32 @@ def test_document_roundtrip_preserves_dependency_eligibility_fields() -> None:
     }
     assert document["dependencyRules"][1]["eligibleParentStatuses"] == ["COMPLETED"]
     assert document["dependencyRules"][1]["requiredParentCount"] is None
+
+
+def test_document_roundtrip_preserves_node_adapter_bindings() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Adapter roundtrip",
+            "nodes": [
+                {
+                    "id": "agent-review",
+                    "name": "Agent review",
+                    "adapterName": "agent",
+                    "adapterVersion": "2.0",
+                    "parameters": {"prompt": "review layout"},
+                    "inputBindings": {"layout": "$.inputs.layout"},
+                    "outputDeclarations": {"summary": {"type": "string"}},
+                }
+            ],
+        }
+    )
+
+    document = flow_to_document(flow)
+
+    assert document["nodes"][0]["adapterName"] == "agent"
+    assert document["nodes"][0]["adapterVersion"] == "2.0"
+    assert document["nodes"][0]["parameters"] == {"prompt": "review layout"}
+    assert document["nodes"][0]["inputBindings"] == {"layout": "$.inputs.layout"}
+    assert document["nodes"][0]["outputDeclarations"] == {
+        "summary": {"type": "string"}
+    }

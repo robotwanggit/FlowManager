@@ -37,6 +37,11 @@ class NodeDefinition:
         ]
     )
     subflow_definition_id: str | None = None
+    adapter_name: str | None = None
+    adapter_version: str | None = None
+    parameters: dict[str, Any] = field(default_factory=dict)
+    input_bindings: dict[str, str] = field(default_factory=dict)
+    output_declarations: dict[str, Any] = field(default_factory=dict)
     metadata: dict[str, Any] = field(default_factory=dict)
 
 

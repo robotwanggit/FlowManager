@@ -36,6 +36,11 @@ def node_from_document(data: dict[str, Any]) -> NodeDefinition:
             _enum(LifecycleAction, action) for action in data.get("lifecycleActions", [])
         ],
         subflow_definition_id=data.get("subflowDefinitionId"),
+        adapter_name=data.get("adapterName"),
+        adapter_version=data.get("adapterVersion"),
+        parameters=dict(data.get("parameters", {})),
+        input_bindings=dict(data.get("inputBindings", {})),
+        output_declarations=dict(data.get("outputDeclarations", {})),
         metadata=dict(data.get("metadata", {})),
     )
 
@@ -113,6 +118,11 @@ def flow_to_document(flow: FlowDefinition) -> dict[str, Any]:
                 "description": node.description,
                 "lifecycleActions": [action.value for action in node.lifecycle_actions],
                 "subflowDefinitionId": node.subflow_definition_id,
+                "adapterName": node.adapter_name,
+                "adapterVersion": node.adapter_version,
+                "parameters": node.parameters,
+                "inputBindings": node.input_bindings,
+                "outputDeclarations": node.output_declarations,
                 "metadata": node.metadata,
             }
             for node in flow.nodes
