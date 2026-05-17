@@ -66,6 +66,42 @@ def test_document_roundtrip_preserves_dependency_eligibility_fields() -> None:
     assert document["dependencyRules"][1]["requiredParentCount"] is None
 
 
+def test_document_roundtrip_preserves_loop_iteration_contract() -> None:
+    flow = flow_from_document(
+        {
+            "name": "Loop contract",
+            "loopRules": [
+                {
+                    "id": "retry-route",
+                    "sourceNodeId": "route",
+                    "targetNodeId": "setup",
+                    "repeatCondition": "$.route.drc_violations > 0",
+                    "maxIterations": 4,
+                    "checkpointPolicy": {
+                        "capture": ["route.outputs", "reports.drc"],
+                        "restore": "latest-successful",
+                    },
+                    "iterationParameterGenerator": {
+                        "kind": "python",
+                        "entrypoint": "generate_route_params",
+                    },
+                }
+            ],
+        }
+    )
+
+    document = flow_to_document(flow)
+
+    assert document["loopRules"][0]["checkpointPolicy"] == {
+        "capture": ["route.outputs", "reports.drc"],
+        "restore": "latest-successful",
+    }
+    assert document["loopRules"][0]["iterationParameterGenerator"] == {
+        "kind": "python",
+        "entrypoint": "generate_route_params",
+    }
+
+
 def test_document_roundtrip_preserves_node_adapter_bindings() -> None:
     flow = flow_from_document(
         {

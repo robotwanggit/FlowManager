@@ -34,6 +34,7 @@ class NodeRun:
     status: NodeRunStatus = NodeRunStatus.PENDING
     current_action: LifecycleAction | None = None
     iteration: int = 0
+    iteration_context: dict[str, Any] = field(default_factory=dict)
     diagnostics: str | None = None
     completion_signal_results: list[CompletionSignalResult] = field(default_factory=list)
     started_at: datetime | None = None

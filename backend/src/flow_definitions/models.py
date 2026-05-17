@@ -75,6 +75,8 @@ class LoopRule:
     repeat_condition: str
     max_iterations: int | None = None
     on_limit_reached: LoopLimitAction = LoopLimitAction.REQUIRE_OPERATOR_DECISION
+    checkpoint_policy: dict[str, Any] = field(default_factory=dict)
+    iteration_parameter_generator: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(slots=True)

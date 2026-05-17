@@ -38,6 +38,27 @@ def test_node_run_document_preserves_completion_signal_results() -> None:
     ]
 
 
+def test_node_run_document_preserves_iteration_context() -> None:
+    node_run = NodeRun(
+        node_definition_id="route",
+        iteration=2,
+        iteration_context={
+            "loopRuleId": "retry-route",
+            "parameters": {"effort": "high"},
+            "checkpointId": "checkpoint-2",
+        },
+    )
+
+    document = node_run_to_document(node_run)
+
+    assert document["iteration"] == 2
+    assert document["iterationContext"] == {
+        "loopRuleId": "retry-route",
+        "parameters": {"effort": "high"},
+        "checkpointId": "checkpoint-2",
+    }
+
+
 def test_restart_node_clears_completion_signal_results() -> None:
     node_run = NodeRun(
         node_definition_id="route",

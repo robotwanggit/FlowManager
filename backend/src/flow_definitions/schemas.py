@@ -88,6 +88,8 @@ def loop_from_document(data: dict[str, Any]) -> LoopRule:
             LoopLimitAction,
             data.get("onLimitReached", LoopLimitAction.REQUIRE_OPERATOR_DECISION),
         ),
+        checkpoint_policy=dict(data.get("checkpointPolicy", {})),
+        iteration_parameter_generator=dict(data.get("iterationParameterGenerator", {})),
     )
 
 
@@ -174,6 +176,8 @@ def flow_to_document(flow: FlowDefinition) -> dict[str, Any]:
                 "repeatCondition": rule.repeat_condition,
                 "maxIterations": rule.max_iterations,
                 "onLimitReached": rule.on_limit_reached.value,
+                "checkpointPolicy": rule.checkpoint_policy,
+                "iterationParameterGenerator": rule.iteration_parameter_generator,
             }
             for rule in flow.loop_rules
         ],

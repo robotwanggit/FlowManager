@@ -12,6 +12,7 @@ def node_run_to_document(node_run: NodeRun) -> dict[str, Any]:
         "status": node_run.status.value,
         "currentAction": node_run.current_action.value if node_run.current_action else None,
         "iteration": node_run.iteration,
+        "iterationContext": node_run.iteration_context,
         "diagnostics": node_run.diagnostics,
         "completionSignalResults": [
             {
