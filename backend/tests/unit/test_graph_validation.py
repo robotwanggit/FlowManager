@@ -101,3 +101,42 @@ def test_at_least_n_dependency_rejects_out_of_range_threshold() -> None:
         for finding in result.findings
         if finding.code == "INVALID_REQUIRED_PARENT_COUNT"
     ] == ["zero", "too-many"]
+
+
+def test_adapter_reference_requires_name_and_version() -> None:
+    node_without_version = base_node("missing-version")
+    node_without_version["adapterName"] = "genus-synthesis"
+    node_without_name = base_node("missing-name")
+    node_without_name["adapterVersion"] = "2026.1"
+    flow = flow_from_document(
+        {
+            "name": "Adapter reference mismatch",
+            "nodes": [node_without_version, node_without_name],
+        }
+    )
+
+    result = FlowDefinitionValidator().validate(flow)
+
+    assert result.validation_status == "INVALID"
+    assert [
+        finding.target
+        for finding in result.findings
+        if finding.code == "INVALID_ADAPTER_REFERENCE"
+    ] == ["missing-version", "missing-name"]
+
+
+def test_duplicate_completion_signal_kinds_are_rejected_per_node() -> None:
+    node = base_node("route")
+    node["completionSignals"] = [
+        {"kind": "EXIT_CODE", "required": True, "config": {"successCodes": [0]}},
+        {"kind": "EXIT_CODE", "required": False, "config": {"successCodes": [1]}},
+    ]
+    flow = flow_from_document({"name": "Duplicate completion signals", "nodes": [node]})
+
+    result = FlowDefinitionValidator().validate(flow)
+
+    assert result.validation_status == "INVALID"
+    assert any(
+        finding.code == "DUPLICATE_COMPLETION_SIGNAL" and finding.target == "route"
+        for finding in result.findings
+    )

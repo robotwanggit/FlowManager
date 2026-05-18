@@ -2,7 +2,7 @@
 
 Flow definitions are portable YAML documents that describe reusable flow
 structure. The flow YAML is the canonical source of truth for nodes,
-dependencies, adapter bindings, loop behavior, and nested flows. It does not
+dependencies, adapter references, loop behavior, and nested flows. It does not
 store per-run execution state.
 
 ## Top-Level Shape
@@ -28,28 +28,35 @@ lifecycleActions:
   - fire
   - report
   - teardown
-adapterBinding:
-  adapterName: genus-synthesis
-  adapterVersion: "2026.1"
-  parameters:
-    constraintMode: nominal
-    effort: high
-  inputBindings:
-    rtlManifest: artifacts/rtl/manifest.yml
-    constraints: artifacts/constraints/top.sdc
-  outputDeclarations:
-    netlist: artifacts/synthesis/top.v
-    timingReport: reports/synthesis/timing.rpt
-  completionSignals:
-    successExitCodes: [0]
-    requiredOutputs:
-      - netlist
+adapterName: genus-synthesis
+adapterVersion: "2026.1"
+parameters:
+  constraintMode: nominal
+  effort: high
+inputBindings:
+  rtlManifest: artifacts/rtl/manifest.yml
+  constraints: artifacts/constraints/top.sdc
+outputDeclarations:
+  netlist: artifacts/synthesis/top.v
+  timingReport: reports/synthesis/timing.rpt
+completionSignals:
+  - kind: EXIT_CODE
+    required: true
+    config:
+      successCodes: [0]
+  - kind: OUTPUT_EXISTS
+    required: true
+    config:
+      outputName: netlist
 metadata:
   stage: implementation
 ```
 
 `kind` is `ACTION` or `SUBFLOW`. `SUBFLOW` nodes must have a matching
 SubflowInstance.
+`completionSignals` is a list of `{ kind, required, config }` objects. Signal
+kind/config enum parsing happens when the flow document is loaded; graph
+validation also rejects duplicate signal kinds on one node.
 
 ## Dependency Rule
 
@@ -116,6 +123,9 @@ internal nodes without changing parent-flow context.
 - All identifiers must be unique within their collection.
 - All dependency, loop, and subflow references must resolve.
 - Every node must list exactly setup, prepare, fire, report, and teardown.
+- Adapter references must include both `adapterName` and `adapterVersion` when
+  either field is present.
+- Completion signal kinds must be unique per node.
 - Accidental cycles are invalid unless represented by a LoopRule.
 - Nested flow references must resolve to valid flow definitions.
 - Definitions must not include secrets, credentials, license tokens, or

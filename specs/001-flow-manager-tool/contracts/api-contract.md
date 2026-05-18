@@ -136,10 +136,8 @@ For selected nodes:
   "nodeRunIds": ["node-run-1"],
   "reason": "rerun failed routing stage",
   "approval": {
-    "approvalId": "approval-456",
-    "approvedBy": "user-123",
-    "approvedAt": "2026-05-18T09:30:00Z",
-    "decision": "APPROVED",
+    "approved": true,
+    "actor": "cad.owner",
     "comment": "Rerun route and dependent signoff nodes"
   },
   "actorMetadata": {
@@ -151,19 +149,17 @@ For selected nodes:
 }
 ```
 
-Successful response includes selected restart impact before execution resumes:
+Successful response includes selected restart fields before execution resumes:
 
 ```json
 {
   "flowRunId": "run-123",
   "mode": "SELECTED_NODES",
-  "restartImpact": {
-    "selectedNodeRunIds": ["node-run-1"],
-    "resetNodeRunIds": ["node-run-1", "node-run-2"],
-    "preservedNodeRunIds": ["node-run-0"],
-    "downstreamNodeRunIds": ["node-run-2"],
-    "requiresApproval": true
-  },
+  "selectedNodeRunIds": ["node-run-1"],
+  "resetNodeRunIds": ["node-run-1", "node-run-2"],
+  "preservedNodeRunIds": ["node-run-0"],
+  "affectedDownstreamNodes": ["node-run-2"],
+  "approvalRequired": true,
   "actorMetadata": {
     "actorId": "user-123",
     "actorType": "HUMAN",
@@ -171,8 +167,8 @@ Successful response includes selected restart impact before execution resumes:
     "source": "GUI"
   },
   "approval": {
-    "approvalId": "approval-456",
-    "decision": "APPROVED"
+    "approved": true,
+    "actor": "cad.owner"
   },
   "status": "ACCEPTED"
 }

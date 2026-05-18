@@ -65,6 +65,23 @@ class FlowDefinitionValidator:
                 findings.append(
                     ValidationFinding("UNEXPECTED_SUBFLOW", "Action node cannot reference subflow", node.id)
                 )
+            if (node.adapter_name is None) != (node.adapter_version is None):
+                findings.append(
+                    ValidationFinding(
+                        "INVALID_ADAPTER_REFERENCE",
+                        "Adapter references must include both adapterName and adapterVersion",
+                        node.id,
+                    )
+                )
+            completion_signal_kinds = [signal.kind for signal in node.completion_signals]
+            if len(completion_signal_kinds) != len(set(completion_signal_kinds)):
+                findings.append(
+                    ValidationFinding(
+                        "DUPLICATE_COMPLETION_SIGNAL",
+                        "Completion signal kinds must be unique per node",
+                        node.id,
+                    )
+                )
 
         for rule in flow.dependency_rules:
             if not rule.parent_node_ids:
