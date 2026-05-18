@@ -65,9 +65,8 @@ identify the affected node, dependency rule, loop rule, or subflow instance.
 ## Flow Runs
 
 Flow-run operations are actor-neutral: GUI users, automation clients, schedulers,
-and service integrations call the same endpoints. Requests that change execution
-state include `actorMetadata` so audit logs can attribute the operation without
-changing endpoint semantics by actor type.
+and service integrations call the same endpoints without actor-specific payload
+fields.
 
 ### Start Flow Run
 
@@ -96,13 +95,7 @@ state, and nested-flow status summaries.
 
 ```json
 {
-  "reason": "planned maintenance",
-  "actorMetadata": {
-    "actorId": "user-123",
-    "actorType": "HUMAN",
-    "displayName": "Implementation Lead",
-    "source": "GUI"
-  }
+  "reason": "planned maintenance"
 }
 ```
 
@@ -116,13 +109,7 @@ that were pending, ready, running, completed, failed, incomplete, or suspended.
 ```json
 {
   "mode": "WHOLE_FLOW",
-  "reason": "resume after maintenance",
-  "actorMetadata": {
-    "actorId": "scheduler-nightly",
-    "actorType": "AUTOMATION",
-    "displayName": "Nightly Scheduler",
-    "source": "API"
-  }
+  "reason": "resume after maintenance"
 }
 ```
 
@@ -139,38 +126,38 @@ For selected nodes:
     "approved": true,
     "actor": "cad.owner",
     "comment": "Rerun route and dependent signoff nodes"
-  },
-  "actorMetadata": {
-    "actorId": "user-123",
-    "actorType": "HUMAN",
-    "displayName": "Implementation Lead",
-    "source": "GUI"
   }
 }
 ```
 
-Successful response includes selected restart fields before execution resumes:
+Successful response returns the updated flow-run document before execution resumes:
 
 ```json
 {
-  "flowRunId": "run-123",
-  "mode": "SELECTED_NODES",
-  "selectedNodeRunIds": ["node-run-1"],
-  "resetNodeRunIds": ["node-run-1", "node-run-2"],
-  "preservedNodeRunIds": ["node-run-0"],
-  "affectedDownstreamNodes": ["node-run-2"],
+  "id": "run-123",
+  "status": "RUNNING",
+  "nodeRuns": [
+    {
+      "id": "node-run-1",
+      "nodeDefinitionId": "route",
+      "status": "PENDING"
+    },
+    {
+      "id": "node-run-2",
+      "nodeDefinitionId": "signoff",
+      "status": "PENDING"
+    }
+  ],
   "approvalRequired": true,
-  "actorMetadata": {
-    "actorId": "user-123",
-    "actorType": "HUMAN",
-    "displayName": "Implementation Lead",
-    "source": "GUI"
-  },
-  "approval": {
-    "approved": true,
-    "actor": "cad.owner"
-  },
-  "status": "ACCEPTED"
+  "affectedDownstreamNodes": [
+    {
+      "nodeRunId": "node-run-2",
+      "nodeDefinitionId": "signoff",
+      "status": "PENDING",
+      "invalidatedArtifacts": ["timing-report.json"],
+      "reason": "depends on restarted node-run-1"
+    }
+  ]
 }
 ```
 
