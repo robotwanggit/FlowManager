@@ -64,6 +64,11 @@ identify the affected node, dependency rule, loop rule, or subflow instance.
 
 ## Flow Runs
 
+Flow-run operations are actor-neutral: GUI users, automation clients, schedulers,
+and service integrations call the same endpoints. Requests that change execution
+state include `actorMetadata` so audit logs can attribute the operation without
+changing endpoint semantics by actor type.
+
 ### Start Flow Run
 
 `POST /flow-runs`
@@ -89,6 +94,18 @@ state, and nested-flow status summaries.
 
 `POST /flow-runs/{flowRunId}/suspend`
 
+```json
+{
+  "reason": "planned maintenance",
+  "actorMetadata": {
+    "actorId": "user-123",
+    "actorType": "HUMAN",
+    "displayName": "Implementation Lead",
+    "source": "GUI"
+  }
+}
+```
+
 Requests a safe suspend. Returns the persisted FlowRun state and a list of nodes
 that were pending, ready, running, completed, failed, incomplete, or suspended.
 
@@ -99,7 +116,13 @@ that were pending, ready, running, completed, failed, incomplete, or suspended.
 ```json
 {
   "mode": "WHOLE_FLOW",
-  "reason": "resume after maintenance"
+  "reason": "resume after maintenance",
+  "actorMetadata": {
+    "actorId": "scheduler-nightly",
+    "actorType": "AUTOMATION",
+    "displayName": "Nightly Scheduler",
+    "source": "API"
+  }
 }
 ```
 
@@ -111,11 +134,49 @@ For selected nodes:
 {
   "mode": "SELECTED_NODES",
   "nodeRunIds": ["node-run-1"],
-  "reason": "rerun failed routing stage"
+  "reason": "rerun failed routing stage",
+  "approval": {
+    "approvalId": "approval-456",
+    "approvedBy": "user-123",
+    "approvedAt": "2026-05-18T09:30:00Z",
+    "decision": "APPROVED",
+    "comment": "Rerun route and dependent signoff nodes"
+  },
+  "actorMetadata": {
+    "actorId": "user-123",
+    "actorType": "HUMAN",
+    "displayName": "Implementation Lead",
+    "source": "GUI"
+  }
 }
 ```
 
-Successful response includes affected downstream nodes before execution resumes.
+Successful response includes selected restart impact before execution resumes:
+
+```json
+{
+  "flowRunId": "run-123",
+  "mode": "SELECTED_NODES",
+  "restartImpact": {
+    "selectedNodeRunIds": ["node-run-1"],
+    "resetNodeRunIds": ["node-run-1", "node-run-2"],
+    "preservedNodeRunIds": ["node-run-0"],
+    "downstreamNodeRunIds": ["node-run-2"],
+    "requiresApproval": true
+  },
+  "actorMetadata": {
+    "actorId": "user-123",
+    "actorType": "HUMAN",
+    "displayName": "Implementation Lead",
+    "source": "GUI"
+  },
+  "approval": {
+    "approvalId": "approval-456",
+    "decision": "APPROVED"
+  },
+  "status": "ACCEPTED"
+}
+```
 
 ## Graph Status View
 

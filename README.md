@@ -3,6 +3,13 @@
 FlowManager is a generalized IC design flow manager for defining reusable flow
 graphs, executing flow runs, and inspecting graph status.
 
+## Product Status Model
+
+Node runs expose both lifecycle phase and status. Lifecycle phase tracks the
+current action within setup, prepare, fire, report, and teardown. Status values
+are `PENDING`, `READY`, `RUNNING`, `COMPLETED`, `FAILED`, `INCOMPLETE`, and
+`SUSPENDED`.
+
 ## Backend
 
 ```powershell

@@ -1,33 +1,51 @@
 # Flow Definition Contract
 
-Flow definitions are portable documents that describe reusable flow structure.
-They do not store per-run execution state.
+Flow definitions are portable YAML documents that describe reusable flow
+structure. The flow YAML is the canonical source of truth for nodes,
+dependencies, adapter bindings, loop behavior, and nested flows. It does not
+store per-run execution state.
 
 ## Top-Level Shape
 
-```json
-{
-  "name": "Example IC Flow",
-  "description": "Representative synthesis to signoff flow",
-  "nodes": [],
-  "dependencyRules": [],
-  "loopRules": [],
-  "subflowInstances": []
-}
+```yaml
+name: Example IC Flow
+description: Representative synthesis to signoff flow
+nodes: []
+dependencyRules: []
+loopRules: []
+subflowInstances: []
 ```
 
 ## Node
 
-```json
-{
-  "id": "synthesis",
-  "name": "Synthesis",
-  "kind": "ACTION",
-  "lifecycleActions": ["setup", "prepare", "fire", "report", "teardown"],
-  "metadata": {
-    "stage": "implementation"
-  }
-}
+```yaml
+id: synthesis
+name: Synthesis
+kind: ACTION
+lifecycleActions:
+  - setup
+  - prepare
+  - fire
+  - report
+  - teardown
+adapterBinding:
+  adapterName: genus-synthesis
+  adapterVersion: "2026.1"
+  parameters:
+    constraintMode: nominal
+    effort: high
+  inputBindings:
+    rtlManifest: artifacts/rtl/manifest.yml
+    constraints: artifacts/constraints/top.sdc
+  outputDeclarations:
+    netlist: artifacts/synthesis/top.v
+    timingReport: reports/synthesis/timing.rpt
+  completionSignals:
+    successExitCodes: [0]
+    requiredOutputs:
+      - netlist
+metadata:
+  stage: implementation
 ```
 
 `kind` is `ACTION` or `SUBFLOW`. `SUBFLOW` nodes must have a matching
@@ -35,14 +53,18 @@ SubflowInstance.
 
 ## Dependency Rule
 
-```json
-{
-  "id": "route-after-floorplan-and-power",
-  "parentNodeIds": ["floorplan", "power-plan"],
-  "childNodeId": "route",
-  "condition": "ALL",
-  "eligibleParentStatuses": ["COMPLETED"]
-}
+```yaml
+id: route-after-merge
+parentNodeIds:
+  - floorplan
+  - power-plan
+  - clock-plan
+childNodeId: route
+condition: AT_LEAST_N
+requiredParentCount: 2
+eligibleParentStatuses:
+  - COMPLETED
+  - INCOMPLETE
 ```
 
 `condition` is:
@@ -57,15 +79,20 @@ the number of listed parents.
 
 ## Loop Rule
 
-```json
-{
-  "id": "timing-closure-loop",
-  "sourceNodeId": "timing-analysis",
-  "targetNodeId": "optimization",
-  "repeatCondition": "timing violations remain",
-  "maxIterations": 5,
-  "onLimitReached": "REQUIRE_OPERATOR_DECISION"
-}
+```yaml
+id: timing-closure-loop
+sourceNodeId: timing-analysis
+targetNodeId: optimization
+repeatCondition: timing violations remain
+maxIterations: 5
+checkpointPolicy:
+  checkpointNodeId: timing-analysis
+  restoreStrategy: LATEST_SUCCESSFUL_ITERATION
+iterationParameterGenerator:
+  strategy: FROM_PREVIOUS_REPORT
+  parameterMap:
+    optimizationTargets: reports/timing/violations.json
+onLimitReached: REQUIRE_OPERATOR_DECISION
 ```
 
 Loop rules are the only accepted way to represent cycles or reentrant paths.
