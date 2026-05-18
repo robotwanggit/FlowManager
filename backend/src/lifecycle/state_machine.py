@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from api.errors import ApiError, ErrorCode
 from flow_definitions.enums import LIFECYCLE_ORDER, FlowRunStatus, LifecycleAction, NodeRunStatus
+from flow_definitions.models import CompletionSignalRule
 from flow_runs.models import FlowRun, NodeRun
+from lifecycle.completion_signals import evaluate_completion_signals
 from persistence.models import utcnow
 
 
@@ -24,7 +26,10 @@ def start_node(node_run: NodeRun) -> NodeRun:
     return node_run
 
 
-def advance_node(node_run: NodeRun) -> NodeRun:
+def advance_node(
+    node_run: NodeRun,
+    completion_signal_rules: list[CompletionSignalRule] | None = None,
+) -> NodeRun:
     if node_run.status is not NodeRunStatus.RUNNING:
         raise ApiError(ErrorCode.INVALID_STATE, "Node run is not running", {"status": node_run.status})
     if node_run.current_action is None:
@@ -32,7 +37,10 @@ def advance_node(node_run: NodeRun) -> NodeRun:
     else:
         index = LIFECYCLE_ORDER.index(LifecycleAction(node_run.current_action))
         if index == len(LIFECYCLE_ORDER) - 1:
-            node_run.status = NodeRunStatus.COMPLETED
+            node_run.status = evaluate_completion_signals(
+                node_run,
+                completion_signal_rules or [],
+            )
             node_run.ended_at = utcnow()
         else:
             node_run.current_action = LIFECYCLE_ORDER[index + 1]
