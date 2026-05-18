@@ -130,7 +130,9 @@ For selected nodes:
 }
 ```
 
-Successful response returns the updated flow-run document before execution resumes:
+When approval is supplied, the response returns the updated flow-run document
+before execution resumes. Selected nodes are reset to `READY`; affected
+downstream nodes are reset to `PENDING`.
 
 ```json
 {
@@ -140,7 +142,7 @@ Successful response returns the updated flow-run document before execution resum
     {
       "id": "node-run-1",
       "nodeDefinitionId": "route",
-      "status": "PENDING"
+      "status": "READY"
     },
     {
       "id": "node-run-2",
@@ -148,18 +150,23 @@ Successful response returns the updated flow-run document before execution resum
       "status": "PENDING"
     }
   ],
-  "approvalRequired": true,
+  "approvalRequired": false,
   "affectedDownstreamNodes": [
     {
       "nodeRunId": "node-run-2",
       "nodeDefinitionId": "signoff",
       "status": "PENDING",
       "invalidatedArtifacts": ["timing-report.json"],
-      "reason": "depends on restarted node-run-1"
+      "reason": "completed descendant depends on restarted node"
     }
   ]
 }
 ```
+
+When approval is required but not supplied, FlowManager returns the current
+flow-run document without applying the reset. `approvalRequired` is `true`, and
+`affectedDownstreamNodes` describes the completed downstream work that would be
+invalidated.
 
 ## Graph Status View
 
